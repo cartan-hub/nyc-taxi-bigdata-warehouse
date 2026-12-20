@@ -64,6 +64,8 @@ why linear regression needs outlier treatment.
 
 ## 📈 Dashboard
 
+![NYC Taxi analytics dashboard](dashboard/screenshot.png)
+
 Open [`dashboard/dashboard.html`](dashboard/dashboard.html) in any browser (self-contained,
 loads ECharts from CDN):
 
