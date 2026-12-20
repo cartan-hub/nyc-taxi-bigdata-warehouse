@@ -1,0 +1,17 @@
+# Raw data (606 MB — do not commit)
+nyc_taxi/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+nohup.out

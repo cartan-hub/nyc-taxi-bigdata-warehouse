@@ -1,0 +1,50 @@
+services:
+  # ========== Hadoop ==========
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    restart: always
+    ports:
+      - "9870:9870"
+      - "8020:8020"
+    environment:
+      - CLUSTER_NAME=test
+    volumes:
+      - hadoop_namenode:/hadoop/dfs/name
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    restart: always
+    environment:
+      - CLUSTER_NAME=test
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
+    depends_on:
+      - namenode
+    volumes:
+      - hadoop_datanode:/hadoop/dfs/data
+
+  # ========== Spark ==========
+  spark-master:
+    image: apache/spark:3.5.1
+    container_name: spark_master
+    restart: always
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master -h 0.0.0.0
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - spark_warehouse:/opt/spark/work-dir   # 保护 Spark 数仓表和元数据，避免 docker-compose down 后丢失
+
+  spark-worker:
+    image: apache/spark:3.5.1
+    container_name: spark_worker
+    restart: always
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker -h 0.0.0.0 spark://spark-master:7077
+    depends_on:
+      - spark-master
+
+volumes:
+  hadoop_namenode:
+  hadoop_datanode:
+  spark_warehouse:
