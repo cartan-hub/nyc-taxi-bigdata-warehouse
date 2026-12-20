@@ -38,8 +38,61 @@ flowchart LR
 
 ## 📊 Data
 
-- **Source**: [NYC TLC Yellow Taxi Trip Records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), full year 2023
-- **Volume**: 12 monthly Parquet files, ~606 MB, **38,310,226 rows**, 19 columns
+### Overview
+
+The dataset is the **NYC Yellow Taxi trip records for 2023**, published by the
+**NYC Taxi & Limousine Commission (TLC)** — the agency that regulates New York's
+yellow cabs. Each row is one taxi trip, recording pickup/dropoff time & location,
+trip distance, the full fare breakdown (fare, tips, tolls, taxes, surcharges), and
+payment method. It is the classic "big but manageable" dataset for practicing
+distributed data engineering.
+
+### Source
+
+- **Official page**: [TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
+- **Data dictionary (PDF)**: [Yellow Taxi Trip Records dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf)
+
+### Download
+
+12 monthly Parquet files (Jan–Dec 2023), **~606 MB** in total, **38,310,226 rows**:
+
+```bash
+# pattern (replace MM with 01–12)
+https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-MM.parquet
+
+# download all 12 months (CloudFront rate-limits, so add a small delay)
+for m in $(seq -w 1 12); do
+  curl -L -o "yellow_tripdata_2023-$m.parquet" \
+    "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-$m.parquet"
+  sleep 2
+done
+```
+
+### Schema (19 columns)
+
+| Column | Description |
+|--------|-------------|
+| VendorID | TPEP provider (1=CMT, 2=VeriFone) |
+| tpep_pickup_datetime | Pickup timestamp |
+| tpep_dropoff_datetime | Dropoff timestamp |
+| passenger_count | Number of passengers |
+| trip_distance | Trip distance (miles) |
+| RatecodeID | Rate code (1=standard, 2=JFK, 3=Newark, 4=Nassau/Westchester, 5=negotiated, 6=group) |
+| store_and_fwd_flag | Whether data was stored before transmission |
+| PULocationID | Pickup taxi-zone ID |
+| DOLocationID | Dropoff taxi-zone ID |
+| payment_type | 1=credit card, 2=cash, 3=no charge, 4=dispute, 5=unknown, 6=voided |
+| fare_amount | Time-and-distance fare |
+| extra | Extras (rush-hour / overnight) |
+| mta_tax | MTA tax |
+| tip_amount | Tip |
+| tolls_amount | Tolls |
+| improvement_surcharge | Improvement surcharge |
+| total_amount | Total charged |
+| congestion_surcharge | Congestion surcharge |
+| airport_fee | Airport fee |
+
+> Column names are lower-cased by `scripts/normalize.py` when loading into the warehouse.
 
 ## 🗄️ Data Warehouse (4 layers)
 
